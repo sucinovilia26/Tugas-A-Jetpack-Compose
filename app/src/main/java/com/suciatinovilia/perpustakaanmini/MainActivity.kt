@@ -3,18 +3,15 @@ package com.suciatinovilia.perpustakaanmini
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.suciatinovilia.perpustakaanmini.ui.StateDemoScreen
+import com.suciatinovilia.perpustakaanmini.navigation.LibraryApp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
-                StateDemoScreen()
-            }
+            LibraryApp()
         }
     }
 }
@@ -23,5 +20,5 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun PreviewApp() {
     // Preview UI
-    MaterialTheme { StateDemoScreen() }
+    LibraryApp()
 }
