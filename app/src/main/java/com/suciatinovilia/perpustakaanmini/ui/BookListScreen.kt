@@ -39,7 +39,7 @@ fun BookListScreen(
         OutlinedTextField(
             value = searchQuery,
             onValueChange = onQueryChange,
-            label = { Text("Cari judul atau penulis") },
+            label = { Text("Cari ID atau judul atau penulis") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
