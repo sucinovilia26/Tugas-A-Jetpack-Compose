@@ -22,7 +22,7 @@ val sampleBooks = listOf(
         title = "Negeri 5 Menara",
         author = "Ahmad Fuadi",
         category = "Novel",
-        stock = 5
+        stock = 0
     ),
     Book(
         id = "B004",

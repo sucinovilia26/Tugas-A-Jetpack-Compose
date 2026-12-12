@@ -85,8 +85,12 @@ fun LibraryApp(libraryViewModel: LibraryViewModel = viewModel()) {
                     books = state.visibleBooks,
                     searchQuery = state.searchQuery,
                     favoriteIds = state.favoriteIds,
+                    onlyAvailable = state.onlyAvailable,
                     onQueryChange = libraryViewModel::updateSearchQuery,
-                    onBookClick = { id -> navController.navigate("detail/$id") },
+                    onOnlyAvailableChange = libraryViewModel::toggleOnlyAvailable,
+                    onBookClick = { id ->
+                        navController.navigate("detail/$id")
+                    },
                     onToggleFavorite = libraryViewModel::toggleFavorite
                 )
             }
