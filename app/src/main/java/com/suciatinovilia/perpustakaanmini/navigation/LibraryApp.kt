@@ -22,25 +22,34 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.suciatinovilia.perpustakaanmini.data.BookRepository
 import com.suciatinovilia.perpustakaanmini.data.local.LibraryDatabase
+import com.suciatinovilia.perpustakaanmini.data.remote.RemoteCatalogRepository
 import com.suciatinovilia.perpustakaanmini.ui.BookDetailScreen
 import com.suciatinovilia.perpustakaanmini.ui.BookFormScreen
 import com.suciatinovilia.perpustakaanmini.ui.BookListScreen
 import com.suciatinovilia.perpustakaanmini.ui.FavoritesScreen
 import com.suciatinovilia.perpustakaanmini.ui.HomeScreen
+import com.suciatinovilia.perpustakaanmini.ui.OnlineBookDetailScreen
+import com.suciatinovilia.perpustakaanmini.ui.OnlineCatalogScreen
 import com.suciatinovilia.perpustakaanmini.viewmodel.LibraryViewModel
 import com.suciatinovilia.perpustakaanmini.viewmodel.LibraryViewModelFactory
+import com.suciatinovilia.perpustakaanmini.viewmodel.OnlineCatalogViewModel
+import com.suciatinovilia.perpustakaanmini.viewmodel.OnlineCatalogViewModelFactory
 
 private const val HOME = "home"
 private const val CATALOG = "catalog"
 private const val FAVORITES = "favorites"
 private const val DETAIL = "detail/{bookId}"
 private const val FORM = "form?bookId={bookId}"
+private const val ONLINE = "online"
+private const val ONLINE_DETAIL = "Online-detail/{workId}"
 private data class MainTab(val route: String, val label: String, val marker: String)
 private val mainTabs = listOf(
     MainTab(HOME, "Beranda", "B"),
     MainTab(CATALOG, "Katalog", "K"),
-    MainTab(FAVORITES, "Favorit", "F")
+    MainTab(FAVORITES, "Favorit", "F"),
+    MainTab(ONLINE, "Online", "O")
 )
+
 @Composable
 fun LibraryApp() {
     val appContext = LocalContext.current.applicationContext
@@ -49,6 +58,11 @@ fun LibraryApp() {
     }
     val vm: LibraryViewModel = viewModel(factory = LibraryViewModelFactory(repository))
     val state by vm.uiState.collectAsStateWithLifecycle()
+    val remoteRepository = remember { RemoteCatalogRepository.create() }
+    val onlineVm: OnlineCatalogViewModel = viewModel(
+        factory = OnlineCatalogViewModelFactory(remoteRepository)
+    )
+    val onlineState by onlineVm.uiState.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -104,6 +118,24 @@ fun LibraryApp() {
                         favoriteBooks = state.favoriteBooks,
                         onBookClick = { navController.navigate("detail/$it") },
                         onRemoveFavorite = vm::toggleFavorite
+                    )
+                }
+                composable(ONLINE) {
+                    OnlineCatalogScreen(
+                        state = onlineState,
+                        onQueryChange = onlineVm::updateQuery,
+                        onSearch = onlineVm::searchBooks,
+                        onBookClick = { navController.navigate("online-detail/$it") }
+                    )
+                }
+                composable(ONLINE_DETAIL, arguments = listOf(navArgument("workId") {
+                    type = NavType.StringType
+                })) { entry ->
+                    val workId = entry.arguments?.getString("workId")
+                    val selected = onlineState.books.firstOrNull { it.workId == workId }
+                    OnlineBookDetailScreen(
+                        book = selected,
+                        onBack = { navController.popBackStack() }
                     )
                 }
                 composable(DETAIL, arguments = listOf(navArgument("bookId") {
